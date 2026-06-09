@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Executive Gauge Grid — NainTech 2025</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #040e1f;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .page-title {
+    text-align: center;
+    color: rgba(255,255,255,0.3);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  /* ─── Root ─── */
+  .executive-gauge-grid {
+    background: #071A3A;
+    border-radius: 20px;
+    padding: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .gauge-grid-container { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ─── Section ─── */
+  .section-container {
+    background: #0A2147;
+    border: 1px solid #1E88FF;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 0 24px rgba(30,136,255,0.15), 0 4px 20px rgba(0,0,0,0.5);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #1E88FF;
+  }
+  .section-accent {
+    width: 4px; height: 22px;
+    background: #1E88FF;
+    border-radius: 2px;
+    box-shadow: 0 0 10px rgba(30,136,255,0.9);
+  }
+  .section-icon { font-size: 16px; filter: drop-shadow(0 0 6px rgba(30,136,255,0.8)); }
+  .section-title {
+    font-size: 13px; font-weight: 800;
+    color: #fff; text-transform: uppercase;
+    letter-spacing: 1.8px;
+    text-shadow: 0 0 10px rgba(30,136,255,0.5);
+  }
+  .section-badge {
+    margin-left: auto;
+    font-size: 9px; color: rgba(255,255,255,0.3);
+    letter-spacing: 1px;
+  }
+
+  /* ─── Grid ─── */
+  .gauge-grid { display: grid; gap: 12px; }
+
+  /* ─── Card ─── */
+  .gauge-card {
+    background: #071A3A;
+    border: 1px solid rgba(30,136,255,0.3);
+    border-radius: 12px;
+    padding: 12px 8px 8px;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .gauge-card:hover {
+    transform: scale(1.025);
+    border-color: rgba(30,136,255,0.7);
+    box-shadow: 0 0 20px rgba(30,136,255,0.3), 0 8px 24px rgba(0,0,0,0.5);
+  }
+
+  /* ─── Info btn ─── */
+  .info-btn {
+    position: absolute; top: 8px; right: 8px;
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid #1E88FF;
+    background: rgba(30,136,255,0.1);
+    color: #1E88FF; font-size: 10px; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .info-btn:hover { background: rgba(30,136,255,0.3); box-shadow: 0 0 8px rgba(30,136,255,0.6); }
+
+  /* ─── Title ─── */
+  .gauge-title {
+    font-size: 11px; font-weight: 600; color: #CBD5E0;
+    text-align: center; margin-bottom: 4px;
+    letter-spacing: 0.3px; max-width: 90%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ─── SVG ─── */
+  .gauge-svg { width: 100%; overflow: visible; }
+
+  /* ─── Status Pill ─── */
+  .status-pill {
+    margin-top: 4px; padding: 2px 9px; border-radius: 10px;
+    font-size: 9px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px; text-align: center;
+  }
+  .pill-excellent { background: rgba(72,199,116,0.15); color: #48C774; border: 1px solid rgba(72,199,116,0.4); }
+  .pill-good      { background: rgba(255,184,0,0.15); color: #FFB800; border: 1px solid rgba(255,184,0,0.4); }
+  .pill-needs     { background: rgba(255,72,72,0.15); color: #FF5252; border: 1px solid rgba(255,72,72,0.4); }
+
+  /* ─── Tooltip ─── */
+  .gauge-tooltip {
+    position: fixed; display: none;
+    background: #0A1628; border: 1px solid #1E88FF;
+    border-radius: 8px; padding: 8px 12px;
+    font-size: 11px; color: #CBD5E0;
+    max-width: 220px; z-index: 9999;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.6), 0 0 12px rgba(30,136,255,0.2);
+    pointer-events: none; line-height: 1.5;
+    transform: translateX(-50%);
+  }
+</style>
+</head>
+<body>
+<div class="page-title">Executive Gauge Grid · NainTech 2025 · Preview</div>
+<div class="executive-gauge-grid" id="root"></div>
+<div class="gauge-tooltip" id="tooltip"></div>
+
+<script>
+// ─── Settings ─────────────────────────────────────────────────────────────────
+const settings = {
+  thresholds: { t1: 69, t1c: '#F44336', t2: 84, t2c: '#FF9800', t3c: '#4CAF50' },
+  needle: { color: '#FFFFFF', width: 2, length: 85, animSpeed: 1100 },
+  scale: { min: 0, max: 100, ticks: 5, labelColor: 'rgba(255,255,255,0.55)', labelSize: 9 },
+  value: { fontSize: 18, fontWeight: '800', color: '#FFFFFF', decimals: 1, suffix: '%' },
+  arcThickness: 14,
+  showGlow: true,
+  showTarget: true
+};
+
+// ─── Data ─────────────────────────────────────────────────────────────────────
+const data = [
+  {
+    name: 'Quality', icon: '🎯',
+    gauges: [
+      { title: 'ME Quality',           score: 85, target: 80, status: 'Excellent',          tooltip: 'Manufacturing Engineering quality score YTD.' },
+      { title: 'Section Head Quality', score: 45, target: 70, status: 'Needs Improvement',  tooltip: 'Section head audit compliance rate.' },
+      { title: 'Backdoor Quality',     score: 63, target: 75, status: 'Needs Improvement',  tooltip: 'Back-end quality gate pass rate.' },
+      { title: 'ASM Quality',          score: 99, target: 90, status: 'Excellent',          tooltip: 'Assembly process quality score.' }
+    ]
+  },
+  {
+    name: 'Work Completion', icon: '⚙️',
+    gauges: [
+      { title: 'ME SWC',               score: 81, target: 80, status: 'Good',               tooltip: 'Software completion compliance.' },
+      { title: 'Section Head SWC',     score: 73, target: 75, status: 'Good',               tooltip: 'SWC section head review rate.' },
+      { title: 'Backdoor SWC',         score: 92, target: 85, status: 'Excellent',          tooltip: 'Back-end work completion.' }
+    ]
+  },
+  {
+    name: 'On Time', icon: '⏱️',
+    gauges: [
+      { title: 'Delivery On Time',     score: 77, target: 85, status: 'Good',               tooltip: 'On-time delivery percentage.' },
+      { title: 'Production Schedule',  score: 55, target: 80, status: 'Needs Improvement',  tooltip: 'Production schedule adherence.' },
+      { title: 'Dispatch Rate',        score: 88, target: 85, status: 'Excellent',          tooltip: 'Dispatch completion on schedule.' },
+      { title: 'Customer Lead Time',   score: 71, target: 80, status: 'Good',               tooltip: 'Average customer lead time compliance.' },
+      { title: 'Supplier On Time',     score: 64, target: 75, status: 'Needs Improvement',  tooltip: 'Supplier delivery compliance.' }
+    ]
+  }
+];
+
+// ─── Utilities ────────────────────────────────────────────────────────────────
+function polarToXY(cx, cy, r, deg) {
+  const rad = (deg - 90) * Math.PI / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+
+function arcPath(cx, cy, r, a1, a2) {
+  const s = polarToXY(cx, cy, r, a1);
+  const e = polarToXY(cx, cy, r, a2);
+  const large = a2 - a1 > 180 ? 1 : 0;
+  return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y}`;
+}
+
+function thresholdColor(v) {
+  if (v <= settings.thresholds.t1) return settings.thresholds.t1c;
+  if (v <= settings.thresholds.t2) return settings.thresholds.t2c;
+  return settings.thresholds.t3c;
+}
+
+function statusClass(s) {
+  const sl = s.toLowerCase();
+  if (sl.includes('excellent')) return 'pill-excellent';
+  if (sl.includes('needs') || sl.includes('poor')) return 'pill-needs';
+  return 'pill-good';
+}
+
+function autoColumns(n) {
+  if (n === 1) return 1;
+  if (n <= 2) return 2;
+  if (n <= 4) return 2;
+  if (n <= 6) return 3;
+  return 3;
+}
+
+// ─── Gauge Draw ───────────────────────────────────────────────────────────────
+function drawGauge(svgEl, value, target, gaugeId) {
+  const W = 160, H = 96;
+  const cx = W / 2, cy = H * 0.88;
+  const R = 52;
+  const startA = -180, endA = 0;
+  const totalA = endA - startA;
+  const ratio = Math.max(0, Math.min(1, value / 100));
+  const tRatio = Math.max(0, Math.min(1, target / 100));
+  const valueA = startA + ratio * totalA;
+  const targetA = startA + tRatio * totalA;
+  const color = thresholdColor(value);
+  const AT = settings.arcThickness;
+  const uid = `g${gaugeId}`;
+
+  const svg = d3.select(svgEl)
+    .attr('viewBox', `0 0 ${W} ${H}`)
+    .style('overflow', 'visible');
+
+  const defs = svg.append('defs');
+
+  // Glow
+  const filt = defs.append('filter').attr('id', `glow-${uid}`);
+  filt.append('feGaussianBlur').attr('stdDeviation', 7).attr('result', 'blur');
+  const merge = filt.append('feMerge');
+  merge.append('feMergeNode').attr('in', 'blur');
+  merge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+  const g = svg.append('g');
+
+  // Background track
+  g.append('path')
+    .attr('d', arcPath(cx, cy, R, startA, endA))
+    .attr('fill', 'none')
+    .attr('stroke', 'rgba(255,255,255,0.06)')
+    .attr('stroke-width', AT)
+    .attr('stroke-linecap', 'round');
+
+  // Value arc
+  const arcEl = g.append('path')
+    .attr('d', arcPath(cx, cy, R, startA, startA)) // start at 0
+    .attr('fill', 'none')
+    .attr('stroke', color)
+    .attr('stroke-width', AT)
+    .attr('stroke-linecap', 'round')
+    .attr('filter', `url(#glow-${uid})`);
+
+  // Animate arc
+  arcEl.transition().duration(1100).ease(d3.easeCubicOut)
+    .attrTween('d', () => {
+      const interp = d3.interpolate(startA, valueA);
+      return t => arcPath(cx, cy, R, startA, interp(t));
+    });
+
+  // Tick marks
+  for (let i = 0; i <= 5; i++) {
+    const ta = startA + (i / 5) * totalA;
+    const p1 = polarToXY(cx, cy, R - AT / 2 - 3, ta);
+    const p2 = polarToXY(cx, cy, R + AT / 2 + 1, ta);
+    g.append('line')
+      .attr('x1', p1.x).attr('y1', p1.y)
+      .attr('x2', p2.x).attr('y2', p2.y)
+      .attr('stroke', 'rgba(255,255,255,0.6)')
+      .attr('stroke-width', 1.5);
+
+    // Minor ticks
+    if (i < 5) {
+      for (let j = 1; j < 4; j++) {
+        const ma = startA + ((i + j / 4) / 5) * totalA;
+        const m1 = polarToXY(cx, cy, R - AT / 2 - 1, ma);
+        const m2 = polarToXY(cx, cy, R + AT / 2, ma);
+        g.append('line')
+          .attr('x1', m1.x).attr('y1', m1.y)
+          .attr('x2', m2.x).attr('y2', m2.y)
+          .attr('stroke', 'rgba(255,255,255,0.25)')
+          .attr('stroke-width', 0.8);
+      }
+    }
+  }
+
+  // Scale labels (20, 40, 60, 80 only — skip 0 & 100 overlap)
+  [0, 20, 40, 60, 80, 100].forEach((v, i) => {
+    const la = startA + (i / 5) * totalA;
+    const lp = polarToXY(cx, cy, R - AT / 2 - 13, la);
+    g.append('text')
+      .attr('x', lp.x).attr('y', lp.y)
+      .attr('text-anchor', 'middle').attr('dominant-baseline', 'middle')
+      .attr('fill', 'rgba(255,255,255,0.5)')
+      .attr('font-size', '8px')
+      .attr('font-family', 'Segoe UI, sans-serif')
+      .text(v);
+  });
+
+  // Target line
+  if (settings.showTarget && target > 0) {
+    const tp1 = polarToXY(cx, cy, R - AT, targetA);
+    const tp2 = polarToXY(cx, cy, R + AT * 0.3, targetA);
+    g.append('line')
+      .attr('x1', tp1.x).attr('y1', tp1.y)
+      .attr('x2', tp2.x).attr('y2', tp2.y)
+      .attr('stroke', '#64B5F6').attr('stroke-width', 2);
+  }
+
+  // Needle group
+  const needleG = g.append('g').attr('id', `needle-${uid}`);
+  const needleLen = (settings.needle.length / 100) * R;
+
+  needleG.append('line')
+    .attr('x1', cx).attr('y1', cy - needleLen)
+    .attr('x2', cx).attr('y2', cy + 10)
+    .attr('stroke', settings.needle.color)
+    .attr('stroke-width', settings.needle.width)
+    .attr('stroke-linecap', 'round');
+
+  needleG.attr('transform', `rotate(${startA - 90}, ${cx}, ${cy})`);
+
+  // Animate needle
+  d3.select(`#needle-${uid}`)
+    .transition().duration(settings.needle.animSpeed).ease(d3.easeCubicOut)
+    .attrTween('transform', () => {
+      const interp = d3.interpolate(startA - 90, valueA - 90);
+      return t => `rotate(${interp(t)}, ${cx}, ${cy})`;
+    });
+
+  // Center hub
+  g.append('circle')
+    .attr('cx', cx).attr('cy', cy).attr('r', 5)
+    .attr('fill', settings.needle.color)
+    .attr('filter', `url(#glow-${uid})`);
+
+  // Value text
+  g.append('text')
+    .attr('x', cx).attr('y', cy + R * 0.44)
+    .attr('text-anchor', 'middle').attr('dominant-baseline', 'middle')
+    .attr('fill', '#fff')
+    .attr('font-size', `${settings.value.fontSize}px`)
+    .attr('font-weight', settings.value.fontWeight)
+    .attr('font-family', 'Segoe UI, sans-serif')
+    .attr('filter', `url(#glow-${uid})`)
+    .text(`${value.toFixed(settings.value.decimals)}${settings.value.suffix}`);
+}
+
+// ─── Build UI ─────────────────────────────────────────────────────────────────
+const root = document.getElementById('root');
+const tooltip = document.getElementById('tooltip');
+let gaugeIdx = 0;
+
+data.forEach(section => {
+  const cols = autoColumns(section.gauges.length);
+
+  const sec = document.createElement('div');
+  sec.className = 'gauge-grid-container';
+  sec.innerHTML = `
+    <div class="section-container">
+      <div class="section-header">
+        <div class="section-accent"></div>
+        <span class="section-icon">${section.icon}</span>
+        <span class="section-title">${section.name}</span>
+        <span class="section-badge">${section.gauges.length} KPIs</span>
+      </div>
+      <div class="gauge-grid" style="grid-template-columns: repeat(${cols}, 1fr); gap: 12px;"></div>
+    </div>
+  `;
+
+  const grid = sec.querySelector('.gauge-grid');
+
+  section.gauges.forEach(gauge => {
+    const id = gaugeIdx++;
+    const card = document.createElement('div');
+    card.className = 'gauge-card';
+    card.innerHTML = `
+      <div class="info-btn" title="${gauge.tooltip}">i</div>
+      <div class="gauge-title" title="${gauge.title}">${gauge.title}</div>
+      <svg class="gauge-svg" id="svg-${id}"></svg>
+      <div class="status-pill ${statusClass(gauge.status)}">${gauge.status}</div>
+    `;
+    grid.appendChild(card);
+
+    // Draw gauge
+    drawGauge(card.querySelector(`#svg-${id}`), gauge.score, gauge.target, id);
+
+    // Info btn tooltip
+    const btn = card.querySelector('.info-btn');
+    btn.addEventListener('mouseenter', e => {
+      tooltip.textContent = gauge.tooltip;
+      tooltip.style.display = 'block';
+      const r = btn.getBoundingClientRect();
+      tooltip.style.left = (r.left + r.width / 2) + 'px';
+      tooltip.style.top = (r.top - 8) + 'px';
+      tooltip.style.transform = 'translateX(-50%) translateY(-100%)';
+    });
+    btn.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+  });
+
+  document.querySelector('.executive-gauge-grid').appendChild(sec);
+});
+</script>
+</body>
+</html>

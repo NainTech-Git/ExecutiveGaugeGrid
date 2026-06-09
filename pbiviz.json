@@ -1,0 +1,23 @@
+{
+    "visual": {
+        "name": "ExecutiveGaugeGrid",
+        "displayName": "Executive Gauge Grid",
+        "guid": "ExecutiveGaugeGridNainTech2025",
+        "visualClassName": "Visual",
+        "version": "2.0.1.0",
+        "description": "Premium enterprise KPI dashboard with speedometer gauges grouped in sections.",
+        "supportUrl": "https://naintech.netlify.app",
+        "gitHubUrl": ""
+    },
+    "apiVersion": "5.3.0",
+    "author": {
+        "name": "NainTech",
+        "email": "naintechsolutions@gmail.com"
+    },
+    "assets": {
+        "icon": "assets/icon.png"
+    },
+    "externalJS": [],
+    "style": "style/visual.less",
+    "capabilities": "capabilities.json"
+}
