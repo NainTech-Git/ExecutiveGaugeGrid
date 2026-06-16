@@ -91,6 +91,7 @@ export function parseDataView(dataView: DataView, host: IVisualHost): SectionDat
                 icon: getSectionIcon(sectionName)
             });
         }
+
         sectionMap.get(sectionName).gauges.push(dataPoint);
     });
 

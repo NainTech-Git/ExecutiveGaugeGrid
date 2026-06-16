@@ -149,10 +149,14 @@ export class Visual implements IVisual {
             .style("flex", "1 1 auto");
 
         // ── Section Header ──
-        const headerEl = sectionEl.append("div")
+       const headerEl = sectionEl.append("div")
             .attr("class", "section-header")
             .style("background", sh.backgroundColor)
             .style("justify-content", sh.alignment === "center" ? "center" : sh.alignment === "right" ? "flex-end" : "flex-start")
+            .style("align-items", "center")
+            .style("display", "flex")
+            .style("flex-direction", "row")
+            .style("gap", "8px")
             .style("border-bottom-color", sh.accentLineColor);
 
         headerEl.append("div")
@@ -162,17 +166,43 @@ export class Visual implements IVisual {
             .style("box-shadow", `0 0 8px ${sh.accentLineColor}`);
 
         if (sh.showIcons) {
-            headerEl.append("span")
-                .attr("class", "section-icon")
-                .text(section.icon);
+           const iconContainer = headerEl.append("span")
+            .attr("class", "section-icon")
+            .style("width", `${sh.iconSize}px`)
+            .style("height", `${sh.iconSize}px`)
+            .style("display", "flex")
+            .style("align-items", "center")
+            .style("justify-content", "center")
+            .style("flex-shrink", "0");
+
+            const iconValue = sh.iconUrl && sh.iconUrl.trim() ? sh.iconUrl.trim() : section.icon.trim();
+             const isDataUri = /^data:image\//i.test(iconValue);
+
+            if (isDataUri) {
+                iconContainer.append("img")
+                    .attr("src", iconValue)
+                    .attr("alt", `${section.name} icon`)
+                    .style("width", `${sh.iconSize}px`)
+                    .style("height", `${sh.iconSize}px`)
+                    .style("object-fit", "contain")
+                    .style("border-radius", "4px")
+                    .style("display", "block");
+            } else if (iconValue) {
+                iconContainer.text(iconValue)
+                    .style("font-size", `${Math.max(12, sh.iconSize * 0.9)}px`);
+            }
         }
+
+        const sectionTitleText = sh.titleOverride && sh.titleOverride.trim()
+            ? sh.titleOverride.trim()
+            : section.name.toUpperCase();
 
         headerEl.append("span")
             .attr("class", "section-title")
             .style("color", sh.fontColor)
             .style("font-size", `${sh.fontSize}px`)
             .style("font-weight", sh.fontWeight)
-            .text(section.name.toUpperCase());
+            .text(sectionTitleText);
 
         headerEl.append("span")
             .attr("class", "section-subtitle")

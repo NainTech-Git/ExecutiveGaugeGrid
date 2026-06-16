@@ -172,12 +172,24 @@
                     "displayName": "Show Icons",
                     "type": { "bool": true }
                 },
+                "titleOverride": {
+                    "displayName": "Section Title Override",
+                    "type": { "text": true }
+                },
                 "accentLineColor": {
                     "displayName": "Accent Line Color",
                     "type": { "fill": { "solid": { "color": true } } }
                 },
                 "accentLineThickness": {
                     "displayName": "Accent Line Thickness (px)",
+                    "type": { "numeric": true }
+                },
+                "iconUrl": {
+                    "displayName": "Section Icon URL",
+                    "type": { "text": true }
+                },
+                "iconSize": {
+                    "displayName": "Section Icon Size (px)",
                     "type": { "numeric": true }
                 }
             }

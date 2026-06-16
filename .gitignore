@@ -1,0 +1,43 @@
+# Node dependencies
+node_modules/
+
+# Build / temp
+.tmp/
+dist/
+build/
+out/
+drop/
+*.pbiviz
+
+# Power BI certs
+*.pfx
+*.p12
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# TypeScript / transpiled
+lib/
+coverage/
+
+# Misc
+.env
+*.log
+.idea/
+
+# Ignore generated package bundle
+.tmp/drop/
+
+# Keep lock files (optional) - comment out if you want to ignore
+# package-lock.json
+# yarn.lock

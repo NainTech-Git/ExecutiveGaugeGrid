@@ -36,6 +36,9 @@ export class SectionHeaderSettings {
     public showIcons: boolean = true;
     public accentLineColor: string = "#1E88FF";
     public accentLineThickness: number = 4;
+    public iconUrl: string = "";
+    public iconSize: number = 18;
+    public titleOverride: string = "";
 }
 
 export class GaugeCardSettings {
